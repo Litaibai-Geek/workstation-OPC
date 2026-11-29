@@ -3392,6 +3392,10 @@ UI.act['demo-clear-ok'] = function () {
    项目 · 列表、项目抽屉（概览 / 入口 / 收支 / 里程碑 / 运维 / 笔记）、编辑表单
    ========================================================= */
 var ProjP = { f: 'all', pf: '', category: '', q: '', tab: 'overview' };
+function compareProjectCategory(a, b) {
+  function rank(p) { var i = PROJECT_CATEGORIES.indexOf(p.category); return i < 0 ? PROJECT_CATEGORIES.length : i; }
+  return rank(a) - rank(b);
+}
 UI.drawerPid = null;
 (function () { var cd = UI.closeDrawer; UI.closeDrawer = function () { cd(); UI.drawerPid = null; }; })();
 
@@ -3416,7 +3420,7 @@ UI.register('projects', {
 function renderProjTable() {
   var el = $('#projTbl'); if (!el) return;
   var cm = curMonth(), pm = prevMonth(), M = monthsBack(12), q = ProjP.q.toLowerCase();
-  var list = projSorted(true).filter(function (p) {
+  var list = projSorted(true).sort(compareProjectCategory).filter(function (p) {
     if (ProjP.f !== 'all' && p.status !== ProjP.f) return false;
     if (ProjP.f === 'all' && p.status === 'archived') return false;
     if (ProjP.pf && platOf(p) !== ProjP.pf) return false;
@@ -3428,7 +3432,7 @@ function renderProjTable() {
     list.map(function (p) {
       var r = revOf(p.id, cm), rp = revOf(p.id, pm), c = costOf(p.id, cm), pg = (p.status === 'live' || p.status === 'launched') ? 100 : (+p.progress || 0);
       return '<tr class="click" data-act="open-proj" data-pid="' + p.id + '"><td><div class="nm">' + pico(p, 30) + '<div><div>' + esc(p.name) + '</div><div class="muted" style="font-size:11.5px;font-weight:400">' + esc(p.kind) + (p.version ? ' · ' + esc(p.version) : '') + (p.client ? ' · ' + esc(p.client) : '') + '</div></div></div></td>' +
-        '<td>' + (p.category ? '<span class="tag gray">' + esc(p.category) + '</span>' : '<span class="muted">未分类</span>') + '</td><td>' + platTag(p) + '</td><td>' + stTag(p.status) + '</td>' +
+        '<td>' + (p.category ? esc(p.category) : '<span class="muted">未分类</span>') + '</td><td>' + platTag(p) + '</td><td>' + stTag(p.status) + '</td>' +
         '<td class="r num">' + (r ? money(r) : '<span class="muted">—</span>') + '</td><td class="r num" style="font-size:12px">' + (r || rp ? chgHTML(chg(r, rp)) : '<span class="muted">—</span>') + '</td>' +
         '<td>' + (totalRev(p.id) ? CH.spark(revSeries(p.id, M), 70, 24, p.color) : '<span class="muted" style="font-size:12px">暂无收入</span>') + '</td>' +
         '<td class="r num">' + (c ? money(c) : '<span class="muted">—</span>') + '</td><td class="r num">' + (p.users ? (+p.users).toLocaleString('en-US') : '<span class="muted">—</span>') + '</td>' +
