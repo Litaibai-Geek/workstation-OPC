@@ -3403,10 +3403,13 @@ UI.register('projects', {
     main.innerHTML = '<div class="page scroll"><div class="page-head"><div><h1 class="page-title">项目</h1><div class="page-desc">' + all.length + ' 个项目 · 运营中 ' + live + ' · 已上线 ' + (cnt.launched || 0) + ' · 研发中 ' + rd + ' · 点任意一行打开项目详情</div></div><span class="grow"></span>' +
       '<button class="btn btn-light" data-act="proj-export">' + ICON.down + '导出表格</button><button class="btn btn-dark" data-act="proj-new">' + ICON.plus + '新建项目</button></div>' +
       '<div class="filterbar"><input class="inp" placeholder="搜索名称、分类、技术栈、客户" value="' + esc(ProjP.q) + '" data-inp="proj-q">' +
-      '<select class="sel" aria-label="按分类筛选" data-chg="proj-category"><option value="">全部分类</option>' + optList(PROJECT_CATEGORIES, ProjP.category) + '</select>' +
       '<div class="chips">' + [['all', '全部', all.length]].concat(STATUS_ORDER.map(function (k) { return [k, STATUS[k].t, cnt[k] || 0]; })).filter(function (x) { return x[0] === 'all' || x[2]; }).map(function (x) {
         return '<button class="' + (ProjP.f === x[0] ? 'on' : '') + '" data-act="proj-filter" data-f="' + x[0] + '">' + x[1] + ' <span style="opacity:.6">' + x[2] + '</span></button>';
-      }).join('') + '</div><div class="chips">' + PLAT_ORDER.map(function (k) { var n = all.filter(function (p) { return platOf(p) === k && p.status !== 'archived'; }).length; return '<button class="' + (ProjP.pf === k ? 'on' : '') + '" data-act="proj-pf" data-k="' + k + '">' + platIcon(k) + PLATS[k].t + ' <span style="opacity:.6">' + n + '</span></button>'; }).join('') + '</div></div><div id="projTbl"></div></div>';
+      }).join('') + '</div><div class="chips">' + PLAT_ORDER.map(function (k) { var n = all.filter(function (p) { return platOf(p) === k && p.status !== 'archived'; }).length; return '<button class="' + (ProjP.pf === k ? 'on' : '') + '" data-act="proj-pf" data-k="' + k + '">' + platIcon(k) + PLATS[k].t + ' <span style="opacity:.6">' + n + '</span></button>'; }).join('') + '</div>' +
+      '<div class="chips" role="group" aria-label="按分类筛选">' + PROJECT_CATEGORIES.map(function (k) {
+        var n = all.filter(function (p) { return p.category === k && p.status !== 'archived'; }).length;
+        return '<button class="' + (ProjP.category === k ? 'on' : '') + '" aria-pressed="' + (ProjP.category === k) + '" data-act="proj-category" data-k="' + k + '">' + k + ' <span style="opacity:.6">' + n + '</span></button>';
+      }).join('') + '</div></div><div id="projTbl"></div></div>';
     renderProjTable();
   }
 });
@@ -3435,7 +3438,11 @@ function renderProjTable() {
     }).join('') + '</tbody></table></div>';
 }
 UI.inp['proj-q'] = function (el) { ProjP.q = el.value.trim(); renderProjTable(); };
-UI.chg['proj-category'] = function (el) { ProjP.category = el.value; renderProjTable(); };
+UI.act['proj-category'] = function (el) {
+  var k = el.getAttribute('data-k'); ProjP.category = ProjP.category === k ? '' : k;
+  $$('button', el.parentNode).forEach(function (b) { var on = b.getAttribute('data-k') === ProjP.category; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  renderProjTable();
+};
 UI.act['proj-filter'] = function (el) { ProjP.f = el.getAttribute('data-f'); $$('button', el.parentNode).forEach(function (b) { b.classList.toggle('on', b === el); }); renderProjTable(); };
 UI.act['proj-pf'] = function (el) { var k = el.getAttribute('data-k'); ProjP.pf = ProjP.pf === k ? '' : k; $$('button', el.parentNode).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === ProjP.pf); }); renderProjTable(); };
 function linkIconsMore(p, max) {
