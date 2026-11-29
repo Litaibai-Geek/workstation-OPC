@@ -1,5 +1,7 @@
 # Workstation OPC · 开发者工作台
 
+> 本仓库增加了可选的单人 Cloudflare 云同步版本；部署、认证、迁移和限制见 [CLOUD_SETUP.md](CLOUD_SETUP.md)。云同步未配置时仍可本地使用。
+
 > 个人工作台系列 · 第 2 期　|　单文件 HTML · 打开就能用 · 数据默认保存在本机浏览器
 
 ![许可](https://img.shields.io/badge/许可-个人免费_·_商用需授权-171717)

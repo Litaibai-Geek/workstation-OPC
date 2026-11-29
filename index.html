@@ -856,6 +856,7 @@ body.file-drag .vault-drop { border-color: var(--blue); background: var(--blue-s
 <div id="modalHost"></div>
 <div id="hcard" class="hcard" role="tooltip"></div>
 <div id="tip" class="tip"></div>
+<script src="cloud.js"></script>
 <script>
 /*
   开发者工作台 · 个人工作台系列 第 2 期
@@ -1183,7 +1184,7 @@ var ART = (function () {
      机房场景：只放设备不放人。每个项目是一台机柜
      黑色机柜 + 项目色顶条 / 门把手，门上小屏随模式变化，硬盘灯闪烁
      ===================================================== */
-  var LED = { live: '#3ea35c', dev: '#2f7ff0', test: '#7a5af5', idea: '#14b0a6', paused: '#e89a0c', archived: '#b5b5b2' };
+  var LED = { live: '#3ea35c', launched: '#3ea35c', dev: '#2f7ff0', test: '#7a5af5', idea: '#14b0a6', paused: '#e89a0c', archived: '#b5b5b2' };
   function clipW(s, fs, maxW) {
     s = String(s == null ? '' : s); var w = 0, out = '';
     for (var i = 0; i < s.length; i++) { var cw = s.charCodeAt(i) > 255 ? fs : fs * 0.56; if (w + cw > maxW) return out.replace(/\s+$/, '') + '…'; w += cw; out += s[i]; }
@@ -1254,7 +1255,7 @@ var ART = (function () {
       s += circ(cx, y + h / 2 - 2, 6.5, 'none', { stroke: color, 'stroke-width': 1.5 }) + rect(cx - 3, y + h / 2 + 5.5, 6, 2.6, 1, color, { opacity: '.85' });
     } else if (status === 'paused') {
       s += txt(cx, y + h / 2 + 4, '已暂停', { 'font-size': 10.5, fill: '#7d8693', 'text-anchor': 'middle', 'font-family': 'inherit' });
-    } else if (status === 'live') {
+    } else if ((status === 'live' || status === 'launched')) {
       var n = 11, bw = (w - 12) / n;
       for (var i = 0; i < n; i++) { var bh = 3 + R() * (h - 11); s += rect(x + 6 + i * bw, y + h - 4 - bh, bw - 1.6, bh, .8, color, { opacity: (0.5 + R() * 0.45).toFixed(2) }); }
     } else {
@@ -1278,7 +1279,7 @@ var ART = (function () {
     var RW = L.RW, RD = L.RD, RF = L.RF, fy = y + RD, col = p.color, st = p.status, hl = v.health || 'none';
     var led = st === 'paused' ? '#5a616c' : st === 'test' ? '#a48bff' : st === 'dev' ? '#5b9dff' : '#4cc36f';
     if (hl === 'down') led = '#ff5a4e'; else if (hl === 'warn') led = '#f6b93b';
-    var full = st === 'live' || st === 'test' || st === 'paused';
+    var full = (st === 'live' || st === 'launched') || st === 'test' || st === 'paused';
     var n = st === 'idea' ? 0 : full ? 6 : Math.max(1, Math.round((+p.progress || 0) / 100 * 6));
     var R = rng(hash(p.id + 'u')), off = st === 'paused' || st === 'idea', s = '';
     // 顶面：散热格栅 + 项目色顶条
@@ -1303,7 +1304,7 @@ var ART = (function () {
       }
     }
     s += rect(x + RW - 6.5, fy + 46, 3, 36, 1.5, col);
-    s += circ(x + 11, fy + RF - 7, 2.2, led, (st === 'live' || hl === 'down') ? { 'class': 'led-on' } : null);
+    s += circ(x + 11, fy + RF - 7, 2.2, led, ((st === 'live' || st === 'launched') || hl === 'down') ? { 'class': 'led-on' } : null);
     if (hl === 'down') s += rect(x, fy, RW, RF, 3, '#e5483b', { 'class': 'rk-alarm', opacity: '.18' });
     s += rect(x + 3, fy + 3, 5, RF - 6, 2, '#fff', { opacity: '.05' });
     s += '</g>';
@@ -1355,7 +1356,7 @@ var ART = (function () {
       }
       s += rect(sx, sy, sw, sh * 0.42, 2, '#fff', { opacity: '.05' }) + '</g>';
     }
-    s += circ(mx + mw - 8, my + mh - 5.5, 1.8, led, st === 'live' || hl === 'down' ? { 'class': 'led-on' } : null);
+    s += circ(mx + mw - 8, my + mh - 5.5, 1.8, led, (st === 'live' || st === 'launched') || hl === 'down' ? { 'class': 'led-on' } : null);
     s += circ(cx, my + mh - 5.5, 1.6, col);
     if (hl === 'down') s += rect(sx, sy, sw, sh, 2, '#e5483b', { 'class': 'rk-alarm', opacity: '.3' });
     s += '</g>';
@@ -1381,7 +1382,7 @@ var ART = (function () {
     s += rect(cx - 46, b - 13, 92, 9, 4, 'url(#gDeskFace)', { stroke: '#d6d7d9', 'stroke-width': .6 });
     s += rect(cx - 40, b - 12, 80, 3, 1.5, col);
     if (v.tint) s += rect(cx - 46, b - 24, 92, 14, 6, v.tint, { 'class': 'tint' });
-    s += circ(cx + 38, b - 17, 1.8, led, st === 'live' || hl === 'down' ? { 'class': 'led-on' } : null);
+    s += circ(cx + 38, b - 17, 1.8, led, (st === 'live' || st === 'launched') || hl === 'down' ? { 'class': 'led-on' } : null);
     // 手机
     var pw = 64, ph = 120, px = cx - pw / 2, py = y + 2;
     s += '<g class="rk-face">';
@@ -1846,12 +1847,13 @@ var S = null; // 全局状态
 var saveTimer = null;
 function save(now) {
   if (!S) return;
+  if (window.Cloud) Cloud.changed();
   clearTimeout(saveTimer);
   var run = function () {
     var ok = Store.set(STORE_KEY, JSON.stringify(S));
     if (!ok && window.UI) UI.toast('存储空间不足，请到设置里导出备份');
   };
-  if (now) run(); else saveTimer = setTimeout(run, 250);
+  if (now || (window.Cloud && Cloud.active())) run(); else saveTimer = setTimeout(run, 250);
 }
 function load() {
   var raw = Store.get(STORE_KEY);
@@ -1862,14 +1864,16 @@ function load() {
 /* ---------- 字典 ---------- */
 var STATUS = {
   live: { t: '运营中', tone: 'green' },
+  launched: { t: '已上线', tone: 'green' },
   test: { t: '内测中', tone: 'violet' },
   dev: { t: '开发中', tone: 'blue' },
   idea: { t: '构思中', tone: 'cyan' },
   paused: { t: '已暂停', tone: 'amber' },
   archived: { t: '已归档', tone: 'gray' }
 };
-var STATUS_ORDER = ['live', 'test', 'dev', 'idea', 'paused', 'archived'];
+var STATUS_ORDER = ['live', 'launched', 'test', 'dev', 'idea', 'paused', 'archived'];
 var KINDS = ['Web 应用', 'iOS App', 'Android App', '微信小程序', '浏览器插件', '桌面软件', 'API 服务', '开源项目', '外包项目', 'AI 智能体', '其他'];
+var PROJECT_CATEGORIES = ['AI', '工具', '游戏', '其它'];
 var LINKS = [
   { k: 'web', t: '前端', d: '线上地址 / 官网 / 应用商店' },
   { k: 'api', t: '后端', d: 'API / 服务端 / 云函数' },
@@ -2012,7 +2016,7 @@ function daysTag(d) {
 function monitorList() {
   var out = [];
   S.projects.forEach(function (p) {
-    if (['live', 'test', 'dev'].indexOf(p.status) < 0) return;
+    if (['live', 'launched', 'test', 'dev'].indexOf(p.status) < 0) return;
     ['web', 'api'].forEach(function (t) {
       var u = p.links[t]; if (!u) return;
       var k = p.id + ':' + t;
@@ -2646,7 +2650,7 @@ UI.inp['gsearch'] = function (el) {
   var q = el.value.trim().toLowerCase(), pop = $('#gsearchPop');
   if (!q) { pop.innerHTML = ''; return; }
   var res = S.projects.filter(function (p) {
-    return (p.name + ' ' + p.kind + ' ' + (p.stack || []).join(' ') + ' ' + STATUS[p.status].t + ' ' + (p.client || '')).toLowerCase().indexOf(q) >= 0;
+    return (p.name + ' ' + p.kind + ' ' + (p.category || '') + ' ' + (p.stack || []).join(' ') + ' ' + STATUS[p.status].t + ' ' + (p.client || '')).toLowerCase().indexOf(q) >= 0;
   }).slice(0, 7);
   pop.innerHTML = '<div class="search-pop" style="width:360px">' + (res.length ? res.map(function (p, i) {
     return '<div class="sp-row' + (i === 0 ? ' on' : '') + '"><button data-act="open-proj" data-pid="' + p.id + '" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">' + pico(p, 22) + '<span class="nm">' + esc(p.name) + '</span></button><span class="sp-links">' + linkIcons(p, 6) + '</span></div>';
@@ -2924,7 +2928,7 @@ var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: r
 
 function boardData() {
   var cm = curMonth(), cur = revOf('*', cm), prev = revOf('*', prevMonth()), goal = +S.settings.goal || 0;
-  var live = S.projects.filter(function (p) { return p.status === 'live'; }).length;
+  var live = S.projects.filter(function (p) { return (p.status === 'live' || p.status === 'launched'); }).length;
   var doing = S.tasks.filter(function (t) { return t.status === 'doing'; }).sort(taskSort);
   var more = S.tasks.filter(function (t) { return t.status === 'todo' && t.pri === 'high'; }).sort(taskSort);
   var left = doing.concat(more).slice(0, 4).map(function (t) { var p = projById(t.pid); return [t.title, p ? p.name.slice(0, 5) : '', p ? p.color : '']; });
@@ -2934,7 +2938,7 @@ function boardData() {
   var ch = chg(cur, prev);
   return {
     leftRows: left, rightRows: right, top: top, renew: rn,
-    screenTop: '本月收入 · ' + mLabel(cm), screenRight: '运营中 ' + live + ' 个项目',
+    screenTop: '本月收入 · ' + mLabel(cm), screenRight: '运营 / 上线 ' + live + ' 个项目',
     big: money(cur), goalP: goal ? cur / goal : 0,
     sub: (goal ? '目标 ' + money(goal) + ' · 完成 ' + Math.round(cur / goal * 100) + '%' : '') + (ch !== null ? '  ·  环比 ' + (ch >= 0 ? '+' : '') + Math.round(ch * 100) + '%' : ''),
     bars: revSeries('*', monthsBack(6))
@@ -2969,11 +2973,11 @@ function buildViews() {
         o.badgeTone = c !== null && c >= 0.05 ? 'up' : c !== null && c <= -0.05 ? 'down' : '';
       } else { cls.push('dim'); o.badge = '暂无收入'; o.badgeTone = 'light'; o.screen = null; }
     } else if (mode === 'prog') {
-      var pg = p.status === 'live' ? 1 : (+p.progress || 0) / 100;
+      var pg = (p.status === 'live' || p.status === 'launched') ? 1 : (+p.progress || 0) / 100;
       o.prog = pg; o.screen = { text: Math.round(pg * 100) + '%', color: '#ffffff', bar: pg };
-      o.badge = p.status === 'live' ? '已上线' : Math.round(pg * 100) + '%'; o.badgeTone = p.status === 'live' ? 'light' : '';
+      o.badge = (p.status === 'live' || p.status === 'launched') ? '已上线' : Math.round(pg * 100) + '%'; o.badgeTone = (p.status === 'live' || p.status === 'launched') ? 'light' : '';
       var nm = p.milestones.filter(function (m) { return !m.done; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; })[0];
-      if (nm && p.status !== 'live') { var dd = dayDiff(nm.d); if (dd !== null && dd <= 14) { o.chip = dd < 0 ? '逾期' : dd + '天'; o.chipTone = dd < 0 ? 'red' : dd <= 3 ? 'amber' : 'blue'; } }
+      if (nm && (p.status !== 'live' && p.status !== 'launched')) { var dd = dayDiff(nm.d); if (dd !== null && dd <= 14) { o.chip = dd < 0 ? '逾期' : dd + '天'; o.chipTone = dd < 0 ? 'red' : dd <= 3 ? 'amber' : 'blue'; } }
     } else if (mode === 'health') {
       var ms = ['web', 'api'].map(function (t) { return p.links[t] ? S.monitors[p.id + ':' + t] : null; }).filter(Boolean);
       if (!ms.length || hl === 'none') { cls.push('dim'); o.badge = '未监控'; o.badgeTone = 'light'; }
@@ -3113,7 +3117,7 @@ UI.act['go-costs'] = function () { FinP.tab = 'cost'; UI.go('finance'); };
 /* ---------- 悬浮卡 ---------- */
 function projCardHTML(p) {
   var cm = curMonth(), r = revOf(p.id, cm), tasks = openTasks(p.id).length, hl = projHealth(p);
-  var third = p.status === 'live' ? [hl === 'none' ? '—' : hl === 'ok' ? '正常' : hl === 'warn' ? '变慢' : hl === 'down' ? '宕机' : '待测', '服务'] : [(+p.progress || 0) + '%', '进度'];
+  var third = (p.status === 'live' || p.status === 'launched') ? [hl === 'none' ? '—' : hl === 'ok' ? '正常' : hl === 'warn' ? '变慢' : hl === 'down' ? '宕机' : '待测', '服务'] : [(+p.progress || 0) + '%', '进度'];
   return '<div class="hc-head">' + pico(p, 46) + '<div style="min-width:0"><div class="hc-name">' + esc(p.name) + '</div><div class="hc-role">' + platTag(p) + ' ' + esc(p.kind) + ' · ' + esc(p.version || '') + '</div>' +
     '<div class="hc-status"><i style="background:' + (ART.LED[p.status] || '#c2c2bf') + '"></i>' + STATUS[p.status].t + (p.client ? ' · ' + esc(p.client) : '') + '</div></div></div>' +
     (p.desc ? '<div class="hc-sec"><div class="hc-v">' + esc(p.desc) + '</div></div>' : '') +
@@ -3264,13 +3268,13 @@ UI.register('studio', {
 Std.renderRail = function (el) {
   el = el || $('#rail'); if (!el || UI.page !== 'studio') return;
   var d = new Date(), cm = curMonth(), cur = revOf('*', cm), prev = revOf('*', prevMonth()), cost = costOf('*', cm), goal = +S.settings.goal || 0;
-  var live = S.projects.filter(function (p) { return p.status === 'live'; }).length;
+  var live = S.projects.filter(function (p) { return (p.status === 'live' || p.status === 'launched'); }).length;
   var rd = S.projects.filter(function (p) { return p.status === 'dev' || p.status === 'test'; }).length;
   var other = S.projects.filter(function (p) { return p.status === 'idea' || p.status === 'paused'; }).length;
   var h = '';
   h += '<div class="rail-sec"><div class="rail-k">今天</div><div class="rail-date">' + (d.getMonth() + 1) + '月' + d.getDate() + '日 星期' + WEEK[d.getDay()] + '</div>' +
     '<div class="muted" style="font-size:12px;margin-top:2px">' + esc(S.settings.studio) + '</div>' +
-    '<div class="trio"><div><b>' + live + '</b><span>运营中</span></div><div><b>' + rd + '</b><span>研发中</span></div><div><b>' + other + '</b><span>构思 / 暂停</span></div></div></div>';
+    '<div class="trio"><div><b>' + live + '</b><span>运营 / 上线</span></div><div><b>' + rd + '</b><span>研发中</span></div><div><b>' + other + '</b><span>构思 / 暂停</span></div></div></div>';
   // 快捷跳转：每个项目的前端 / 后端 / 数据库
   var jl = projSorted().filter(function (p) { return p.status !== 'idea'; });
   h += '<div class="rail-sec"><div class="rail-k">快捷跳转<button data-act="go" data-page="projects">全部项目</button></div><div class="jump-list">' + (jl.length ? '<div class="jump-row jump-h"><span class="grow"></span><span class="q3 icon"><i>前端</i><i>后端</i><i>数据库</i></span></div>' + jl.slice(0, 10).map(function (p) {
@@ -3313,7 +3317,7 @@ Std.renderRail = function (el) {
   S.revenue.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 4).forEach(function (r) { var p = projById(r.pid); if (p) feed.push({ d: r.date, h: '<b>' + esc(p.name) + '</b> <span class="pt ' + (r.amount >= 0 ? 'up' : 'dn') + '">' + (r.amount >= 0 ? '+' : '') + moneyK(r.amount) + '</span> ' + esc(r.type) }); });
   feed.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
   h += '<div class="rail-sec"><div class="rail-k">动态</div><div class="feed">' + (feed.length ? feed.slice(0, 7).map(function (f) { return '<div class="feed-item"><span class="d">' + fmtShort(f.d) + '</span><span>' + f.h + '</span></div>'; }).join('') : '<div class="muted" style="font-size:12.5px">发版、完成任务、记收入后会出现在这里</div>') + '</div></div>';
-  h += '<div class="privacy">' + ICON.lock + '<span>数据只保存在这台电脑的浏览器里</span><button data-act="backup">备份</button></div>';
+  h += '<div class="privacy">' + ICON.lock + '<span>' + (window.Cloud && Cloud.active() ? '云同步已启用，请定期备份' : '数据保存在当前浏览器里') + '</span><button data-act="backup">备份</button></div>';
   el.innerHTML = h;
 };
 function refreshStudio() { if (UI.page === 'studio') { drawScene(); renderDock(); Std.renderRail(); } UI.refreshSide(); }
@@ -3387,7 +3391,7 @@ UI.act['demo-clear-ok'] = function () {
 /* =========================================================
    项目 · 列表、项目抽屉（概览 / 入口 / 收支 / 里程碑 / 运维 / 笔记）、编辑表单
    ========================================================= */
-var ProjP = { f: 'all', pf: '', q: '', tab: 'overview' };
+var ProjP = { f: 'all', pf: '', category: '', q: '', tab: 'overview' };
 UI.drawerPid = null;
 (function () { var cd = UI.closeDrawer; UI.closeDrawer = function () { cd(); UI.drawerPid = null; }; })();
 
@@ -3396,9 +3400,10 @@ UI.register('projects', {
     var all = S.projects, cnt = {};
     all.forEach(function (p) { cnt[p.status] = (cnt[p.status] || 0) + 1; });
     var live = cnt.live || 0, rd = (cnt.dev || 0) + (cnt.test || 0);
-    main.innerHTML = '<div class="page scroll"><div class="page-head"><div><h1 class="page-title">项目</h1><div class="page-desc">' + all.length + ' 个项目 · 运营中 ' + live + ' · 研发中 ' + rd + ' · 点任意一行打开项目详情</div></div><span class="grow"></span>' +
+    main.innerHTML = '<div class="page scroll"><div class="page-head"><div><h1 class="page-title">项目</h1><div class="page-desc">' + all.length + ' 个项目 · 运营中 ' + live + ' · 已上线 ' + (cnt.launched || 0) + ' · 研发中 ' + rd + ' · 点任意一行打开项目详情</div></div><span class="grow"></span>' +
       '<button class="btn btn-light" data-act="proj-export">' + ICON.down + '导出表格</button><button class="btn btn-dark" data-act="proj-new">' + ICON.plus + '新建项目</button></div>' +
-      '<div class="filterbar"><input class="inp" placeholder="搜索名称、技术栈、客户" value="' + esc(ProjP.q) + '" data-inp="proj-q">' +
+      '<div class="filterbar"><input class="inp" placeholder="搜索名称、分类、技术栈、客户" value="' + esc(ProjP.q) + '" data-inp="proj-q">' +
+      '<select class="sel" aria-label="按分类筛选" data-chg="proj-category"><option value="">全部分类</option>' + optList(PROJECT_CATEGORIES, ProjP.category) + '</select>' +
       '<div class="chips">' + [['all', '全部', all.length]].concat(STATUS_ORDER.map(function (k) { return [k, STATUS[k].t, cnt[k] || 0]; })).filter(function (x) { return x[0] === 'all' || x[2]; }).map(function (x) {
         return '<button class="' + (ProjP.f === x[0] ? 'on' : '') + '" data-act="proj-filter" data-f="' + x[0] + '">' + x[1] + ' <span style="opacity:.6">' + x[2] + '</span></button>';
       }).join('') + '</div><div class="chips">' + PLAT_ORDER.map(function (k) { var n = all.filter(function (p) { return platOf(p) === k && p.status !== 'archived'; }).length; return '<button class="' + (ProjP.pf === k ? 'on' : '') + '" data-act="proj-pf" data-k="' + k + '">' + platIcon(k) + PLATS[k].t + ' <span style="opacity:.6">' + n + '</span></button>'; }).join('') + '</div></div><div id="projTbl"></div></div>';
@@ -3412,13 +3417,14 @@ function renderProjTable() {
     if (ProjP.f !== 'all' && p.status !== ProjP.f) return false;
     if (ProjP.f === 'all' && p.status === 'archived') return false;
     if (ProjP.pf && platOf(p) !== ProjP.pf) return false;
-    return !q || (p.name + ' ' + p.kind + ' ' + p.stack.join(' ') + ' ' + (p.client || '') + ' ' + (p.desc || '')).toLowerCase().indexOf(q) >= 0;
+    if (ProjP.category && p.category !== ProjP.category) return false;
+    return !q || (p.name + ' ' + p.kind + ' ' + (p.category || '') + ' ' + p.stack.join(' ') + ' ' + (p.client || '') + ' ' + (p.desc || '')).toLowerCase().indexOf(q) >= 0;
   });
   if (!list.length) { el.innerHTML = '<div class="empty">' + (S.projects.length ? '没有符合条件的项目' : '还没有项目，点右上角「新建项目」') + '</div>'; return; }
   el.innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>项目</th><th>形态</th><th>状态</th><th class="r">本月收入</th><th class="r">环比</th><th>近 12 个月</th><th class="r">月成本</th><th class="r">用户</th><th>进度</th><th>前端 · 后端 · 数据库</th><th></th></tr></thead><tbody>' +
     list.map(function (p) {
-      var r = revOf(p.id, cm), rp = revOf(p.id, pm), c = costOf(p.id, cm), pg = p.status === 'live' ? 100 : (+p.progress || 0);
-      return '<tr class="click" data-act="open-proj" data-pid="' + p.id + '"><td><div class="nm">' + pico(p, 30) + '<div><div>' + esc(p.name) + '</div><div class="muted" style="font-size:11.5px;font-weight:400">' + esc(p.kind) + (p.version ? ' · ' + esc(p.version) : '') + (p.client ? ' · ' + esc(p.client) : '') + '</div></div></div></td>' +
+      var r = revOf(p.id, cm), rp = revOf(p.id, pm), c = costOf(p.id, cm), pg = (p.status === 'live' || p.status === 'launched') ? 100 : (+p.progress || 0);
+      return '<tr class="click" data-act="open-proj" data-pid="' + p.id + '"><td><div class="nm">' + pico(p, 30) + '<div><div>' + esc(p.name) + '</div><div class="muted" style="font-size:11.5px;font-weight:400">' + esc(p.kind) + (p.category ? ' · ' + esc(p.category) : '') + (p.version ? ' · ' + esc(p.version) : '') + (p.client ? ' · ' + esc(p.client) : '') + '</div></div></div></td>' +
         '<td>' + platTag(p) + '</td><td>' + stTag(p.status) + '</td>' +
         '<td class="r num">' + (r ? money(r) : '<span class="muted">—</span>') + '</td><td class="r num" style="font-size:12px">' + (r || rp ? chgHTML(chg(r, rp)) : '<span class="muted">—</span>') + '</td>' +
         '<td>' + (totalRev(p.id) ? CH.spark(revSeries(p.id, M), 70, 24, p.color) : '<span class="muted" style="font-size:12px">暂无收入</span>') + '</td>' +
@@ -3429,6 +3435,7 @@ function renderProjTable() {
     }).join('') + '</tbody></table></div>';
 }
 UI.inp['proj-q'] = function (el) { ProjP.q = el.value.trim(); renderProjTable(); };
+UI.chg['proj-category'] = function (el) { ProjP.category = el.value; renderProjTable(); };
 UI.act['proj-filter'] = function (el) { ProjP.f = el.getAttribute('data-f'); $$('button', el.parentNode).forEach(function (b) { b.classList.toggle('on', b === el); }); renderProjTable(); };
 UI.act['proj-pf'] = function (el) { var k = el.getAttribute('data-k'); ProjP.pf = ProjP.pf === k ? '' : k; $$('button', el.parentNode).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === ProjP.pf); }); renderProjTable(); };
 function linkIconsMore(p, max) {
@@ -3437,8 +3444,8 @@ function linkIconsMore(p, max) {
   return out.join('');
 }
 UI.act['proj-export'] = function () {
-  var cm = curMonth(), rows = [['项目', '类型', '状态', '版本', '本月收入', '累计收入', '月成本', '用户', '进度', '技术栈'].concat(LINKS.map(function (l) { return l.t; }))];
-  projSorted(true).forEach(function (p) { rows.push([p.name, p.kind, STATUS[p.status].t, p.version, Math.round(revOf(p.id, cm)), Math.round(totalRev(p.id)), Math.round(costOf(p.id, cm)), p.users || '', (p.status === 'live' ? 100 : p.progress) + '%', p.stack.join(' / ')].concat(LINKS.map(function (l) { return p.links[l.k] || ''; }))); });
+  var cm = curMonth(), rows = [['项目', '类型', '分类', '状态', '版本', '本月收入', '累计收入', '月成本', '用户', '进度', '技术栈'].concat(LINKS.map(function (l) { return l.t; }))];
+  projSorted(true).forEach(function (p) { rows.push([p.name, p.kind, p.category || '', STATUS[p.status].t, p.version, Math.round(revOf(p.id, cm)), Math.round(totalRev(p.id)), Math.round(costOf(p.id, cm)), p.users || '', ((p.status === 'live' || p.status === 'launched') ? 100 : p.progress) + '%', p.stack.join(' / ')].concat(LINKS.map(function (l) { return p.links[l.k] || ''; }))); });
   downloadFile('项目清单-' + todayStr() + '.csv', toCSV(rows), 'text/csv;charset=utf-8');
 };
 
@@ -3455,7 +3462,7 @@ UI.act['open-proj'] = function (el) { var i = $('#gsearch'); if (i && el.closest
 function renderProjDrawer() {
   var p = projById(UI.drawerPid); if (!p) { UI.closeDrawer(); return; }
   var html = '<div class="dr-hero">' + pico(p, 62) + '<div style="min-width:0"><div class="dr-name">' + esc(p.name) + stTag(p.status) + '</div>' +
-    '<div class="dr-meta">' + platTag(p) + ' ' + esc(p.kind) + (p.version ? ' · ' + esc(p.version) : '') + (p.start ? ' · ' + (p.status === 'live' ? '开始于 ' : '启动于 ') + esc(p.start) : '') + (p.client ? ' · 客户：' + esc(p.client) : '') + '</div>' +
+    '<div class="dr-meta">' + platTag(p) + ' ' + esc(p.kind) + (p.version ? ' · ' + esc(p.version) : '') + (p.start ? ' · ' + ((p.status === 'live' || p.status === 'launched') ? '开始于 ' : '启动于 ') + esc(p.start) : '') + (p.client ? ' · 客户：' + esc(p.client) : '') + '</div>' +
     '<div class="dr-q3">' + quick3(p) + '</div></div>' +
     '<div class="dr-tools"><button class="btn btn-sm btn-light" data-act="rev-new" data-pid="' + p.id + '">' + ICON.yen + '记一笔</button><button class="btn btn-sm btn-light" data-act="ai-proj" data-pid="' + p.id + '">' + ICON.spark + '问 AI</button><button class="btn btn-sm btn-dark" data-act="proj-edit" data-pid="' + p.id + '">' + ICON.edit + '编辑</button><button class="modal-x" data-act="drawer-close" aria-label="关闭">' + ICON.x + '</button></div></div>' +
     '<div class="tabs">' + PTABS.map(function (t) { return '<button class="' + (ProjP.tab === t[0] ? 'on' : '') + '" data-act="pj-tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
@@ -3467,11 +3474,11 @@ UI.act['pj-tab'] = function (el) { ProjP.tab = el.getAttribute('data-t'); $$('#d
 function projTabBody(p) {
   var cm = curMonth(), pm = prevMonth(), M = monthsBack(12), h = '';
   if (ProjP.tab === 'overview') {
-    var r = revOf(p.id, cm), y = sum(revSeries(p.id, M)), c = costOf(p.id, cm), pg = p.status === 'live' ? 100 : (+p.progress || 0);
+    var r = revOf(p.id, cm), y = sum(revSeries(p.id, M)), c = costOf(p.id, cm), pg = (p.status === 'live' || p.status === 'launched') ? 100 : (+p.progress || 0);
     h += '<div class="kpis"><div class="kpi"><div class="k">本月收入</div><div class="v">' + moneyK(r) + '</div><div class="d">' + chgHTML(chg(r, revOf(p.id, pm))) + ' <span class="muted">较上月</span></div></div>' +
       '<div class="kpi"><div class="k">近 12 个月</div><div class="v">' + moneyK(y) + '</div><div class="d muted">累计 ' + moneyK(totalRev(p.id)) + '</div></div>' +
       '<div class="kpi"><div class="k">月成本</div><div class="v">' + moneyK(c) + '</div><div class="d muted">' + (r ? '占收入 ' + Math.round(c / r * 100) + '%' : '—') + '</div></div>' +
-      '<div class="kpi"><div class="k">' + (p.status === 'live' ? '用户' : '开发进度') + '</div><div class="v">' + (p.status === 'live' ? ((+p.users || 0) >= 10000 ? ((+p.users) / 10000).toFixed(1) + '<small>万</small>' : (+p.users || 0)) : pg + '<small>%</small>') + '</div><div class="d muted">' + esc(p.version || '') + '</div></div></div>';
+      '<div class="kpi"><div class="k">' + ((p.status === 'live' || p.status === 'launched') ? '用户' : '开发进度') + '</div><div class="v">' + ((p.status === 'live' || p.status === 'launched') ? ((+p.users || 0) >= 10000 ? ((+p.users) / 10000).toFixed(1) + '<small>万</small>' : (+p.users || 0)) : pg + '<small>%</small>') + '</div><div class="d muted">' + esc(p.version || '') + '</div></div></div>';
     if (totalRev(p.id)) h += '<div class="panel" style="margin-bottom:14px"><div class="panel-title">月收入</div><div class="panel-sub">近 12 个月，含退款</div><div class="chart">' + CH.bars(M.map(function (m) { var v = revOf(p.id, m); return { label: mLabel(m), value: Math.max(0, v), tip: mLabel(m) + '：' + money(v) }; }), 660, { h: 190, color: p.color, fmt: axMoney, valueLabels: false }) + '</div></div>';
     h += '<div class="panel" style="margin-bottom:14px"><div class="info-grid"><div class="k">简介</div><div>' + (esc(p.desc) || '<span class="muted">还没写简介</span>') + '</div>' +
       '<div class="k">技术栈</div><div class="tags">' + (p.stack.length ? p.stack.map(function (s) { return '<span class="tag gray">' + esc(s) + '</span>'; }).join('') : '<span class="muted">—</span>') + '</div>' +
@@ -3554,7 +3561,8 @@ function openProjForm(id, opts) {
   if (!p) p = { name: '', kind: 'Web 应用', status: 'dev', version: 'v0.1.0', users: '', progress: 10, start: todayStr(), desc: '', stack: [], envs: [], links: {}, color: PCOLORS.filter(function (c) { return used.indexOf(c) < 0; })[0] || PCOLORS[S.projects.length % PCOLORS.length], client: '', contract: '' };
   UI.pf = { id: id || null, color: p.color, seat: opts.seat || (p.seat || null), plat: isNew ? guessPlat(p.kind) : platOf(p), manual: !isNew };
   var body = '<div class="row2"><div class="field"><label>项目名称<span class="req">*</span></label><input class="inp" id="pfName" value="' + esc(p.name) + '" placeholder="比如：拾光记账"></div>' +
-    '<div class="field"><label>类型</label><select class="sel" id="pfKind" data-chg="pf-kind">' + optList(KINDS, p.kind) + '</select></div></div>' +
+    '<div class="field"><label>项目类型</label><select class="sel" id="pfKind" data-chg="pf-kind">' + optList(KINDS, p.kind) + '</select></div></div>' +
+    '<div class="field"><label>分类</label><select class="sel" id="pfCategory"><option value="">请选择分类</option>' + optList(PROJECT_CATEGORIES, p.category || '') + '</select></div>' +
     '<div class="field"><label>项目形态 <span class="muted" style="font-weight:400;font-size:12px">决定它在机房里显示成什么设备</span></label><div class="plat-pick" id="pfPlat">' + platPickHTML(UI.pf.plat) + '</div></div>' +
     '<div class="row3"><div class="field"><label>状态</label><select class="sel" id="pfStatus">' + optList(STATUS_ORDER.map(function (k) { return [k, STATUS[k].t]; }), p.status) + '</select></div>' +
     '<div class="field"><label>当前版本</label><input class="inp num" id="pfVer" value="' + esc(p.version || '') + '" placeholder="v1.0.0"></div>' +
@@ -3592,7 +3600,7 @@ UI.act['proj-save'] = function () {
   var name = fval('pfName'); if (!name) { $('#pfName').focus(); UI.toast('请填写项目名称'); return; }
   var isNew = !UI.pf.id, p = isNew ? { id: uid('p'), milestones: [], notes: '', created: todayStr() } : projById(UI.pf.id);
   function list(v) { return v.split(/[,，、\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
-  p.name = name; p.kind = fval('pfKind'); p.platform = UI.pf.plat; p.status = fval('pfStatus'); p.version = fval('pfVer'); p.start = fval('pfStart');
+  p.name = name; p.kind = fval('pfKind'); p.category = fval('pfCategory'); p.platform = UI.pf.plat; p.status = fval('pfStatus'); p.version = fval('pfVer'); p.start = fval('pfStart');
   p.users = +fval('pfUsers') || 0; p.progress = +fval('pfProg') || 0; p.color = UI.pf.color; p.desc = fval('pfDesc');
   p.stack = list(fval('pfStack')); p.envs = list(fval('pfEnvs')).map(function (x) { return x.replace(/\s+/g, '_'); });
   p.client = fval('pfClient'); p.contract = +fval('pfContract') || 0;
@@ -4113,7 +4121,7 @@ UI.register('docs', {
     S.vault.forEach(function (v) { cnt[v.cat] = (cnt[v.cat] || 0) + 1; v.files.forEach(function (f) { nFiles++; size += +f.size || 0; if (f.enc) nEnc++; }); });
     var due = S.vault.filter(function (v) { var d = dayDiff(v.expire); return d !== null && d <= 30; }).length;
     var lockTxt = !S.settings.vaultCheck ? '未设置资料柜密码' : Vault.pw ? '资料柜已解锁' : '资料柜已上锁';
-    main.innerHTML = '<div class="page scroll vault-page"><div class="page-head"><div><h1 class="page-title">资料证书</h1><div class="page-desc">证书签名、资质证照、开发者账号、合同发票统一收纳；文件只存在这台电脑的浏览器里，不上传</div></div><span class="grow"></span>' +
+    main.innerHTML = '<div class="page scroll vault-page"><div class="page-head"><div><h1 class="page-title">资料证书</h1><div class="page-desc">证书签名、资质证照、开发者账号、合同发票统一收纳；' + (window.Cloud && Cloud.active() ? '附件同步到云端' : '附件保存在当前浏览器') + '</div></div><span class="grow"></span>' +
       '<button class="api-pill' + (Vault.pw ? ' ok' : '') + '" data-act="' + (Vault.pw ? 'vault-lock' : 'vault-unlock') + '" title="' + (Vault.pw ? '点击上锁' : '点击解锁') + '"><i></i>' + lockTxt + '</button>' +
       '<button class="btn btn-dark" data-act="vault-new">' + ICON.upload + '上传资料</button></div>' +
       '<div class="stat-row"><div class="kpi"><div class="k">资料</div><div class="v">' + S.vault.length + '<small>项</small></div><div class="d muted">' + VCAT_ORDER.filter(function (c) { return cnt[c]; }).length + ' 个分类</div></div>' +
@@ -4179,7 +4187,7 @@ function openVaultForm(id, files, preset) {
     '<div class="field"><label>备注</label><textarea class="ta" id="vfNote" style="min-height:56px" placeholder="用途、注意事项、密码存在哪个密码管理器">' + esc(v.note || '') + '</textarea></div>' +
     '<div class="field"><label>文件</label><div id="vfFiles"></div><label class="vault-drop sm">' + ICON.upload + '<div><b>拖入文件或点击选择</b><span>可以一次放多个，单个文件不超过 100 MB</span></div><input type="file" multiple hidden data-chg="vf-files"></label></div>' +
     '<div id="vfEncBox"></div>' +
-    '<div class="muted" style="font-size:12px;display:flex;gap:6px;align-items:center">' + ICON.lock.replace('width="14" height="14"', 'width="12" height="12"') + '文件只保存在这台电脑的浏览器里；换电脑前请在「设置 → 数据与备份」导出备份</div></div>';
+    '<div class="muted" style="font-size:12px;display:flex;gap:6px;align-items:center">' + ICON.lock.replace('width="14" height="14"', 'width="12" height="12"') + (window.Cloud && Cloud.active() ? '附件会同步到云端，请定期导出备份' : '文件保存在当前浏览器；换电脑前请导出备份') + '</div></div>';
   UI.modal({
     title: isNew ? '添加资料' : '资料详情', wide: true, body: body, noFocus: !isNew,
     foot: (isNew ? '' : '<button class="btn btn-ghost" data-act="vf-del" style="color:var(--red);margin-right:auto">' + ICON.trash + '删除</button>') + '<button class="btn btn-light" data-act="modal-close">取消</button><button class="btn btn-dark" data-act="vf-save" id="vfSave">保存</button>',
@@ -4330,7 +4338,7 @@ function vaultDump() {
   S.vault.forEach(function (v) {
     v.files.forEach(function (f) {
       chain = chain.then(function () { return FileStore.get(f.fid); }).then(function (r) {
-        if (!r) return;
+        if (!r) throw new Error('备份失败：找不到附件 ' + f.fid);
         out[f.fid] = r.enc ? { enc: true, type: r.type, salt: b64e(r.salt), iv: b64e(r.iv), data: b64e(r.data) } : { enc: false, type: r.type, data: b64e(r.data) };
       });
     });
@@ -4338,7 +4346,7 @@ function vaultDump() {
   return chain.then(function () { return out; });
 }
 function vaultLoad(files) {
-  var chain = FileStore.clear();
+  var chain = Promise.resolve();
   Object.keys(files || {}).forEach(function (fid) {
     var r = files[fid];
     chain = chain.then(function () {
@@ -4451,7 +4459,7 @@ function sysPrompt() {
 }
 function projLine(p) {
   var cm = curMonth();
-  return '- ' + p.name + '｜' + p.kind + '｜' + STATUS[p.status].t + '｜' + (p.version || '') + '｜本月收入 ' + money(revOf(p.id, cm)) + '｜月成本 ' + money(costOf(p.id, cm)) + (p.users ? '｜用户 ' + p.users : '') + (p.status !== 'live' ? '｜进度 ' + (p.progress || 0) + '%' : '') + (p.stack.length ? '｜技术栈 ' + p.stack.join('/') : '');
+  return '- ' + p.name + '｜' + p.kind + '｜' + STATUS[p.status].t + '｜' + (p.version || '') + '｜本月收入 ' + money(revOf(p.id, cm)) + '｜月成本 ' + money(costOf(p.id, cm)) + (p.users ? '｜用户 ' + p.users : '') + ((p.status !== 'live' && p.status !== 'launched') ? '｜进度 ' + (p.progress || 0) + '%' : '') + (p.stack.length ? '｜技术栈 ' + p.stack.join('/') : '');
 }
 function workContext() {
   var cm = curMonth(), cur = revOf('*', cm), cost = costOf('*', cm), goal = +S.settings.goal || 0;
@@ -4814,12 +4822,12 @@ function renderSetBody() {
       '<div class="panel set-sec"><div class="panel-title">连不上？</div><div style="font-size:13px;line-height:1.85;color:var(--ink2)">网页直接调用 AI 时，有些服务商会拦截（跨域限制）。DeepSeek、Kimi、OpenAI、Claude 一般可以直接用；如果提示「连不上」，可以：<br>① 换一家服务商试试；② 用开源包里的 <span class="kbd">ai-proxy.js</span>：电脑装好 Node.js 后运行 <span class="kbd">node ai-proxy.js</span>，再把接口地址改成 <span class="kbd">http://127.0.0.1:8787/</span> 加原地址，例如 <span class="kbd">http://127.0.0.1:8787/https://api.deepseek.com</span>。<br>API Key 只保存在这台电脑的浏览器里，不会上传到任何地方。</div></div>';
   } else if (SetP.sec === 'data') {
     var size = 0; try { size = (Store.get(STORE_KEY) || '').length; } catch (e) { }
-    h += '<div class="panel set-sec"><div class="panel-title">数据与备份</div><div class="panel-sub">所有数据只保存在这台电脑的浏览器里，不会上传。清理浏览器数据、换电脑前，请先导出备份。</div>' +
+    h += '<div class="panel set-sec"><div class="panel-title">数据与备份</div><div class="panel-sub">' + (window.Cloud && Cloud.active() ? '工作台和附件可同步到云端；请定期导出备份。AI API Key 只保存在当前浏览器。' : '数据保存在当前浏览器；清理浏览器数据或换电脑前，请先导出备份。') + '</div>' +
       '<div class="info-grid" style="margin-bottom:16px"><div class="k">当前数据</div><div>' + S.projects.length + ' 个项目 · ' + S.revenue.length + ' 条收入 · ' + S.costs.length + ' 项成本 · ' + S.tasks.length + ' 个任务 · ' + S.ideas.length + ' 个想法 · ' + S.vault.length + ' 项资料证书 · ' + S.chats.length + ' 个 AI 对话</div>' +
       '<div class="k">占用空间</div><div class="num">' + (size / 1024).toFixed(1) + ' KB</div>' +
       '<div class="k">上次备份</div><div>' + (st.lastBackup ? fmtTime(st.lastBackup) : '<span class="dn">还没有备份过</span>') + '</div>' +
       '<div class="k">存储状态</div><div>' + (Store.ok() ? '正常' : '<span class="dn">浏览器禁止了本地存储，关闭页面后数据会丢失，请及时导出备份</span>') + '</div>' +
-      '<div class="k">资料文件</div><div>' + (FileStore.ok() === false ? '<span class="dn">浏览器不支持文件存储，资料文件只在本次打开期间有效</span>' : '存在浏览器的 IndexedDB 里；导出备份时会一起打包（加密文件保持加密）') + '</div></div>' +
+      '<div class="k">资料文件</div><div>' + (FileStore.ok() === false ? '<span class="dn">浏览器不支持文件存储，请及时导出备份</span>' : (window.Cloud && Cloud.active() ? '同步到云端，并保存在本地缓存；导出备份时一起打包' : '存在浏览器的 IndexedDB 里；导出备份时会一起打包（加密文件保持加密）')) + '</div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-dark" data-act="backup">' + ICON.down + '导出备份</button><label class="btn btn-light" style="cursor:pointer">' + ICON.up + '从备份恢复<input type="file" accept=".json" hidden data-chg="restore"></label></div></div>' +
       '<div class="panel set-sec"><div class="panel-title">重新开始</div><div class="panel-sub">以下操作会覆盖当前数据，建议先导出备份</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light" data-act="load-demo">载入示例工作室</button><button class="btn btn-light" data-act="wipe" style="color:var(--red)">' + ICON.trash + '清空全部数据</button></div></div>';
   } else if (SetP.sec === 'about') {
@@ -4872,8 +4880,8 @@ UI.chg['restore'] = function (el) {
       if (!d || !d.settings || !Array.isArray(d.projects)) throw new Error('bad');
       UI.confirm('从备份恢复', '备份里有 ' + d.projects.length + ' 个项目、' + (d.revenue || []).length + ' 条收入记录。恢复会覆盖当前全部数据，确定吗？', '恢复', function () {
         var files = d.vaultFiles || {}; delete d.vaultFiles;
-        S = migrate(d); S.settings.onboarded = true; save(true);
-        vaultLoad(files).then(function () { Std.entered = false; Std.view.fit = true; UI.shell(); UI.go('studio'); UI.toast('已恢复' + (Object.keys(files).length ? '，含 ' + Object.keys(files).length + ' 个资料文件' : '')); }).catch(function () { UI.shell(); UI.go('studio'); UI.toast('数据已恢复，但资料文件写入失败（可能是存储空间不足）'); });
+        var previous = S, restored = migrate(d); restored.settings.onboarded = true;
+        vaultLoad(files).then(function () { S = restored; save(true); Std.entered = false; Std.view.fit = true; UI.shell(); UI.go('studio'); UI.toast('已恢复' + (Object.keys(files).length ? '，含 ' + Object.keys(files).length + ' 个资料文件' : '')); }).catch(function () { S = previous; UI.toast('恢复失败：资料文件写入失败，请保留备份并重试'); });
       });
     } catch (e) { UI.toast('这不是有效的开发者工作台备份文件'); }
   };
@@ -4918,7 +4926,7 @@ function showWelcome() {
     '<div class="w-form"><div class="field"><label>怎么称呼你</label><input class="inp" id="wName" placeholder="如：小林" value=""></div><div class="field"><label>工作室名称</label><input class="inp" id="wStudio" placeholder="如：个人开发者工作室"></div></div>' +
     '<div class="w-mode"><button class="' + (Welcome.mode === 'demo' ? 'on' : '') + '" data-act="w-mode" data-m="demo"><b>先看看示例工作室</b>8 个示例项目、12 个月收支和一组资料证书，随时可以清空</button><button class="' + (Welcome.mode === 'blank' ? 'on' : '') + '" data-act="w-mode" data-m="blank"><b>直接管理我的项目</b>空机房，点空机位新建项目</button></div>' +
     '<button class="btn btn-dark w-go" data-act="w-go">开启工作台</button>' +
-    '<div class="muted" style="font-size:12px;margin-top:16px">' + ICON.lock.replace('width="14" height="14"', 'width="12" height="12" style="display:inline;vertical-align:-1px"') + ' 所有数据只保存在这台电脑的浏览器里</div><div class="sign" style="padding-top:28px">' + WATERMARK + '</div></div>';
+    '<div class="muted" style="font-size:12px;margin-top:16px">' + ICON.lock.replace('width="14" height="14"', 'width="12" height="12" style="display:inline;vertical-align:-1px"') + (window.Cloud && Cloud.active() ? ' 数据将同步到云端' : ' 数据保存在当前浏览器') + '</div><div class="sign" style="padding-top:28px">' + WATERMARK + '</div></div>';
   document.body.appendChild(el);
 }
 UI.act['w-g'] = function (el) { Welcome.g = el.getAttribute('data-g'); $$('.w-avatars button').forEach(function (b) { b.classList.toggle('on', b === el); }); };
@@ -4951,7 +4959,7 @@ window.addEventListener('hashchange', function () {
   var h = (location.hash || '').replace('#/', '');
   if (S && S.settings.onboarded && UI.pages[h] && h !== UI.page) UI.go(h);
 });
-boot();
+if (window.Cloud) Cloud.start(); else boot();
 </script>
 </body>
 </html>

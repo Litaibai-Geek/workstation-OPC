@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "workstation-opc",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "workstation-opc", "database_id": "e5fc17d9-3366-4719-b7b4-5fd545892869", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "workstation-opc-files" }],
+  "vars": { "ACCESS_TEAM_DOMAIN": "https://solitary-sun-83d5.cloudflareaccess.com", "ACCESS_AUD": "6025cfc83acd4257b759b52664e2ef21fc38dff37da3ec8daf5f5f2e3d6bd718" }
+}
