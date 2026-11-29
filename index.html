@@ -3432,7 +3432,7 @@ function renderProjTable() {
     list.map(function (p) {
       var r = revOf(p.id, cm), rp = revOf(p.id, pm), c = costOf(p.id, cm), pg = (p.status === 'live' || p.status === 'launched') ? 100 : (+p.progress || 0);
       return '<tr class="click" data-act="open-proj" data-pid="' + p.id + '"><td><div class="nm">' + pico(p, 30) + '<div><div>' + esc(p.name) + '</div><div class="muted" style="font-size:11.5px;font-weight:400">' + esc(p.kind) + (p.version ? ' · ' + esc(p.version) : '') + (p.client ? ' · ' + esc(p.client) : '') + '</div></div></div></td>' +
-        '<td>' + (p.category ? esc(p.category) : '<span class="muted">未分类</span>') + '</td><td>' + platTag(p) + '</td><td>' + stTag(p.status) + '</td>' +
+        '<td>' + (p.category ? '<span class="tag ' + ({ 'AI': 'violet', '工具': 'blue', '游戏': 'green', '其它': 'amber' }[p.category] || 'blue') + '">' + esc(p.category) + '</span>' : '<span class="muted">未分类</span>') + '</td><td>' + platTag(p) + '</td><td>' + stTag(p.status) + '</td>' +
         '<td class="r num">' + (r ? money(r) : '<span class="muted">—</span>') + '</td><td class="r num" style="font-size:12px">' + (r || rp ? chgHTML(chg(r, rp)) : '<span class="muted">—</span>') + '</td>' +
         '<td>' + (totalRev(p.id) ? CH.spark(revSeries(p.id, M), 70, 24, p.color) : '<span class="muted" style="font-size:12px">暂无收入</span>') + '</td>' +
         '<td class="r num">' + (c ? money(c) : '<span class="muted">—</span>') + '</td><td class="r num">' + (p.users ? (+p.users).toLocaleString('en-US') : '<span class="muted">—</span>') + '</td>' +
